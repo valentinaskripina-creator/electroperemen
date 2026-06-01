@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Виртуальная лаборатория: Переменный ток | 25 задач</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.9rem;
+            margin-bottom: 0.25rem;
+            color: #0f3b5c;
+        }
+        .sub {
+            color: #2c5a7a;
+            border-left: 4px solid #3b82f6;
+            padding-left: 16px;
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-style: italic;
+        }
+        .lab-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .sim-card {
+            flex: 2;
+            min-width: 320px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            padding: 20px;
+            transition: all 0.2s;
+        }
+        .theory-card {
+            flex: 1.2;
+            min-width: 260px;
+            background: #fef9e3;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            padding: 20px;
+        }
+        .params-panel {
+            background: #f8fafc;
+            border-radius: 24px;
+            padding: 18px;
+            margin-bottom: 24px;
+            border: 1px solid #e2e8f0;
+        }
+        .param-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+            margin-bottom: 18px;
+        }
+        .param-control {
+            flex: 1;
+            min-width: 150px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1e40af;
+            margin-bottom: 6px;
+        }
+        input {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-weight: 500;
+        }
+        input[type="range"] {
+            padding: 0;
+            accent-color: #2563eb;
+        }
+        .params-values {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            justify-content: space-between;
+        }
+        .value-card {
+            background: #ffffffcc;
+            backdrop-filter: blur(2px);
+            padding: 8px 14px;
+            border-radius: 36px;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+        }
+        canvas {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            width: 100%;
+            height: auto;
+            display: block;
+            margin-top: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin: 15px 0 5px;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #1e3a8a;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        button:hover {
+            background: #2563eb;
+            transform: scale(0.97);
+        }
+        .second-btn {
+            background: #2d3e50;
+        }
+        .second-btn:hover {
+            background: #1f2e3f;
+        }
+        .instant-value {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: #e6f0ff;
+            border-radius: 24px;
+            padding: 8px 12px;
+            margin-top: 10px;
+            text-align: center;
+        }
+        hr {
+            margin: 20px 0;
+            border-color: #d1dbe8;
+        }
+        .tasks-block {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+        }
+        .task-item {
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 12px 18px;
+            margin-bottom: 16px;
+        }
+        .task-item input, .task-item textarea {
+            width: 180px;
+            display: inline-block;
+            margin-left: 12px;
+            border-radius: 20px;
+            border: 1px solid #94a3b8;
+            padding: 6px 12px;
+        }
+        .task-item textarea {
+            width: 300px;
+            vertical-align: middle;
+        }
+        .feedback {
+            font-size: 0.9rem;
+            margin-top: 8px;
+            color: #155799;
+        }
+        .correct {
+            color: #15803d;
+            font-weight: bold;
+        }
+        .wrong {
+            color: #b91c1c;
+        }
+        @media (max-width: 780px) {
+            body { padding: 12px; }
+            .param-row { flex-direction: column; }
+            .task-item textarea { width: 100%; margin-left: 0; margin-top: 8px; }
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: #4b5563;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>⚡ Виртуальная лаборатория: Переменный ток</h1>
+    <div class="sub">Генератор синусоидальной ЭДС • Параметры сигнала • Связь частоты, полюсов и оборотов</div>
+
+    <div class="lab-grid">
+        <div class="sim-card">
+            <h3>🌀 Модель генератора переменного тока</h3>
+            <div class="params-panel">
+                <div class="param-row">
+                    <div class="param-control">
+                        <label>Число пар полюсов, <i>p</i></label>
+                        <input type="range" id="pSlider" min="1" max="4" step="1" value="1">
+                        <div style="text-align:center; margin-top:5px;"><span id="pValue">1</span></div>
+                    </div>
+                    <div class="param-control">
+                        <label>Частота вращения ротора, <i>n</i> (об/мин)</label>
+                        <input type="range" id="nSlider" min="0" max="3000" step="10" value="3000">
+                        <div style="text-align:center; margin-top:5px;"><span id="nValue">3000</span> об/мин</div>
+                    </div>
+                </div>
+                <div class="params-values">
+                    <div class="value-card">📈 Частота <i>f</i> = <span id="freqDisplay">50.00</span> Гц</div>
+                    <div class="value-card">⏱️ Период <i>T</i> = <span id="periodDisplay">20.00</span> мс</div>
+                    <div class="value-card">🔄 Угловая частота ω = <span id="omegaDisplay">314.16</span> рад/с</div>
+                </div>
+                <div class="button-group">
+                    <button id="playBtn">▶ Запустить анимацию</button>
+                    <button id="pauseBtn">⏸️ Пауза</button>
+                    <button id="resetBtn" class="second-btn">⟳ Стандарт (3000 об/мин, p=1)</button>
+                </div>
+            </div>
+            <canvas id="signalCanvas" width="800" height="280" style="width:100%; height:auto; max-width:800px; background:#fff; display:block; margin:0 auto;"></canvas>
+            <div class="instant-value" id="instantValueDisplay">⚡ Мгновенное значение e(t) = 0.00 (отн. ед.)</div>
+            <p style="font-size: 0.8rem; margin-top: 12px;"><i>График отображает 2 полных периода. Амплитуда E<sub>m</sub> = 1 (усл. ед.). Движущаяся линия — текущее время в цикле.</i></p>
+        </div>
+
+        <div class="theory-card">
+            <h3>📘 Основные определения</h3>
+            <ul style="padding-left: 1.2rem;">
+                <li><strong>Переменный ток</strong> — периодически изменяется по величине и направлению.</li>
+                <li><strong>Период T</strong> [с] — время одного полного цикла.</li>
+                <li><strong>Частота f</strong> = 1/T [Гц] — число периодов в секунду.</li>
+                <li><strong>Амплитуда I<sub>m</sub>, U<sub>m</sub>, E<sub>m</sub></strong> — наибольшее мгновенное значение.</li>
+                <li><strong>Угловая частота ω</strong> = 2πf = 2π/T [рад/с].</li>
+                <li><strong>Связь с генератором:</strong> f = p·n / 60, где <i>p</i> – число пар полюсов, <i>n</i> [об/мин].</li>
+                <li><strong>Мгновенное значение ЭДС:</strong> e = E<sub>m</sub>·sin(ωt).</li>
+            </ul>
+            <p style="margin-top: 12px;">✅ <strong>Преимущества переменного тока:</strong> простота трансформации, надёжность машин переменного тока.</p>
+        </div>
+    </div>
+
+    <!-- Визуализация к задаче 12 (график для p=2) -->
+    <div class="tasks-block" style="background: #fefce8;">
+        <h3>📐 Задача №12: график ЭДС за один оборот ротора (p = 2)</h3>
+        <p>При p=2 электрический угол α<sub>эл</sub> = p·α (α – механический угол поворота ротора). За один полный оборот (α=360°) генерируется 2 полных периода синусоиды.</p>
+        <canvas id="poleCanvas" width="700" height="220" style="width:100%; max-width:700px; background:#fff; border-radius:20px; margin-top:8px;"></canvas>
+        <p style="font-size:0.8rem;">График e = sin(p·α) = sin(2α) при изменении угла ротора от 0 до 360°.</p>
+    </div>
+
+    <!-- ЕДИНЫЙ БЛОК ЗАДАЧ (1–25) – БЕЗ ОТВЕТОВ ДЛЯ ТЕОРЕТИЧЕСКИХ ЗАДАЧ -->
+    <div class="tasks-block">
+        <h3>📋 Задачи</h3>
+        
+        <!-- ========== ТЕОРЕТИЧЕСКИЕ ЗАДАЧИ 1–15 (только текст, без ответов) ========= -->
+        <div class="task-item"><strong>Задача №1.</strong> Перечислите преимущества переменного тока.</div>
+        <div class="task-item"><strong>Задача №2.</strong> Какой ток называют переменным?</div>
+        <div class="task-item"><strong>Задача №3.</strong> Дайте определение периода переменной величины.</div>
+        <div class="task-item"><strong>Задача №4.</strong> Что называют циклом переменной величины?</div>
+        <div class="task-item"><strong>Задача №5.</strong> Что называют мгновенным значением переменной величины?</div>
+        <div class="task-item"><strong>Задача №6.</strong> Сколько мгновенных значений имеет переменная величина за период?</div>
+        <div class="task-item"><strong>Задача №7.</strong> Что называют амплитудным значением переменной величины?</div>
+        <div class="task-item"><strong>Задача №8.</strong> Сколько амплитудных значений имеет переменная величина за период?</div>
+        <div class="task-item"><strong>Задача №9.</strong> Что называют частотой переменного тока?</div>
+        <div class="task-item"><strong>Задача №10.</strong> Напишите формулу частоты переменного тока и единицу ее измерения.</div>
+        <div class="task-item"><strong>Задача №11.</strong> Чему равен период переменного тока при стандартной частоте 50 Гц?</div>
+        <div class="task-item"><strong>Задача №12.</strong> Начертите график ЭДС, соответствующий одному обороту ротора генератора, число пар полюсов которого p = 2. (График представлен выше в отдельном блоке.)</div>
+        <div class="task-item"><strong>Задача №13.</strong> Напишите формулу угловой частоты и единицу ее измерения.</div>
+        <div class="task-item"><strong>Задача №14.</strong> Зависит ли угловая частота ЭДС от числа пар полюсов генератора?</div>
+        <div class="task-item"><strong>Задача №15.</strong> Как определить частоту переменного тока генератора, имеющего n оборотов в минуту?</div>
+
+        <!-- ========== РАСЧЁТНЫЕ ЗАДАЧИ 16–25 (с проверкой) ========= -->
+        <div class="task-item">
+            <strong>Задача №16.</strong> Определите частоту переменного тока, имеющего период T = 0,04 с.
+            <br>f = <input type="number" id="task16Ans" placeholder="частота в Гц"> Гц
+            <button id="check16">Проверить</button>
+            <div id="feedback16" class="feedback"></div>
+        </div>
+        <div class="task-item">
+            <strong>Задача №17.</strong> Частота ЭДС генератора 50 Гц, частота вращения ротора 1500 об/мин. Определите число пар полюсов p.
+            <br>p = <input type="number" id="task17Ans" placeholder="число пар полюсов">
+            <button id="check17">Проверить</button>
+            <div id="feedback17" class="feedback"></div>
+        </div>
+        <div class="task-item">
+            <strong>Задача №18.</strong> Почему невозможны промежуточные значения частоты вращения между 3000 и 1500 об/мин для генератора при стандартной частоте 50 Гц?
+            <br><textarea id="task18Ans" rows="2" cols="50" placeholder="Напишите объяснение..."></textarea>
+            <button id="check18">Проверить</button>
+            <div id="feedback18" class="feedback"></div>
+        </div>
+        <div class="task-item">
+            <strong>Задача №19.</strong> Период сигнала T = 0,0025 с. Найдите частоту f (Гц).
+            <br>f = <input type="number" id="task19Ans" placeholder="частота в Гц"> Гц
+            <button id="check19">Проверить</button>
+            <div id="feedback19" class="feedback"></div>
+        </div>
+        <div class="task-item">
+            <strong>Задача №20.</strong> Для частоты f = 100 Гц вычислите угловую частоту ω (рад/с).
+            <br>ω = <input type="number" id="task20Ans" placeholder="ω в рад/с"> рад/с
+            <button id="check20">Проверить</button>
+            <div id="feedback20" class="feedback"></div>
+        </div>
+        <div class="task-item">
+            <strong>Задача №21.</strong> Амплитудное значение ЭДС E<sub>m</sub> = 311 В. Чему равно мгновенное значение e при угле ωt = 30°? (sin30°=0.5)
+            <br>e = <input type="number" id="task21Ans" step="any" placeholder="Вольт"> В
+            <button id="check21">Проверить</button>
+            <div id="feedback21" class="feedback"></div>
+        </div>
+        <div class="task-item">
+            <strong>Задача №22.</strong> Генератор имеет p = 3 пары полюсов, частота f = 60 Гц. Найдите частоту вращения ротора n (об/мин).
+            <br>n = <input type="number" id="task22Ans" placeholder="об/мин"> об/мин
+            <button id="check22">Проверить</button>
+            <div id="feedback22" class="feedback"></div>
+        </div>
+        <div class="task-item">
+            <strong>Задача №23.</strong> Период T = 0,025 с. Вычислите частоту f и угловую частоту ω.
+            <br>f = <input type="number" id="task23_f" placeholder="Гц" style="width:100px;"> Гц, 
+            ω = <input type="number" id="task23_w" placeholder="рад/с" style="width:120px;"> рад/с
+            <button id="check23">Проверить оба</button>
+            <div id="feedback23" class="feedback"></div>
+        </div>
+        <div class="task-item">
+            <strong>Задача №24.</strong> Синусоидальный ток задан выражением i = 5·sin(314·t). Определите амплитуду I<sub>m</sub>, частоту f и период T.
+            <br>I<sub>m</sub> = <input type="number" id="task24_Im" placeholder="А" style="width:80px;"> А, 
+            f = <input type="number" id="task24_f" placeholder="Гц" style="width:80px;"> Гц,
+            T = <input type="number" id="task24_T" placeholder="с" style="width:80px;"> с
+            <button id="check24">Проверить</button>
+            <div id="feedback24" class="feedback"></div>
+        </div>
+        <div class="task-item">
+            <strong>Задача №25.</strong> Почему синхронные генераторы при стандартной частоте 50 Гц имеют строго определённые скорости вращения: 3000, 1500, 1000, 750 об/мин и т.д.? (кратко)
+            <br><textarea id="task25Ans" rows="2" cols="60" placeholder="Напишите объяснение..."></textarea>
+            <button id="check25">Проверить</button>
+            <div id="feedback25" class="feedback"></div>
+        </div>
+    </div>
+    <footer>Лабораторная работа • Основы электротехники • Мгновенные значения, период, частота, угловая частота, связь с конструкцией генератора • 25 задач (без готовых ответов)</footer>
+</div>
+
+<script>
+    // ---------- СИМУЛЯТОР (графики, анимация) ----------
+    const canvas = document.getElementById('signalCanvas');
+    const ctx = canvas.getContext('2d');
+    const poleCanvas = document.getElementById('poleCanvas');
+    const poleCtx = poleCanvas.getContext('2d');
+
+    let p = 1, n = 3000, frequency = 50.0, period = 0.02, omega = 2 * Math.PI * frequency;
+    let animationTime = 0, duration = 2 * period, animating = true, animationId = null;
+
+    function setCanvasSize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        let width = Math.min(800, rect.width - 20);
+        canvas.width = width;
+        canvas.height = 280;
+        poleCanvas.width = Math.min(700, rect.width - 20);
+        poleCanvas.height = 220;
+    }
+    window.addEventListener('resize', () => { setCanvasSize(); drawGraph(); drawPoleGraph(); redrawWithMarker(); });
+
+    function updateParams() {
+        frequency = (p * n) / 60;
+        period = (frequency > 0) ? 1 / frequency : Infinity;
+        omega = 2 * Math.PI * frequency;
+        if (frequency > 0) duration = 2 * period;
+        else duration = 1;
+        document.getElementById('freqDisplay').innerText = frequency.toFixed(2);
+        if (frequency > 0) document.getElementById('periodDisplay').innerText = (period * 1000).toFixed(2);
+        else document.getElementById('periodDisplay').innerText = '∞';
+        document.getElementById('omegaDisplay').innerText = omega.toFixed(2);
+        document.getElementById('pValue').innerText = p;
+        document.getElementById('nValue').innerText = n;
+        if (animationTime > duration) animationTime = 0;
+        drawGraph();
+        if (!animating) redrawWithMarker();
+        else drawMarkerAndValue(animationTime);
+        drawPoleGraph();
+    }
+
+    function instantaneousE(t) {
+        if (frequency <= 0) return 0;
+        return Math.sin(omega * t);
+    }
+
+    function drawGraph() {
+        if (!ctx) return;
+        const w = canvas.width, h = canvas.height;
+        if (w === 0 || h === 0) return;
+        ctx.clearRect(0, 0, w, h);
+        if (frequency <= 0) {
+            ctx.font = "14px 'Segoe UI'";
+            ctx.fillStyle = "#888";
+            ctx.fillText("Частота = 0 Гц", w/2-80, h/2);
+            return;
+        }
+        ctx.beginPath(); ctx.strokeStyle = "#ccc"; ctx.lineWidth = 0.5;
+        for (let i = 0; i <= 4; i++) { let y = h/2 + (i-2)*(h/4); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke();}
+        ctx.beginPath(); ctx.moveTo(0, h/2); ctx.lineTo(w, h/2); ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.5; ctx.stroke();
+        const maxTime = duration;
+        ctx.fillStyle = "#2c3e66"; ctx.font = "10px monospace";
+        for (let t = 0; t <= maxTime + 0.001; t += period/2) { let x = (t / maxTime) * w; if (x>=0 && x<=w) ctx.fillText(t.toFixed(3)+"s", x-15, h/2+12); }
+        ctx.beginPath(); ctx.strokeStyle = "#1e40af"; ctx.lineWidth = 2.2;
+        for (let px = 0; px <= w; px++) { let t = (px / w) * maxTime; let val = instantaneousE(t); let y = h/2 - val * (h/2.8); if (px===0) ctx.moveTo(px,y); else ctx.lineTo(px,y); }
+        ctx.stroke();
+        ctx.fillStyle = "#d97706"; ctx.fillText("+Em", 5, h/2 - (h/2.8) - 3); ctx.fillText("-Em", 5, h/2 + (h/2.8) - 3);
+    }
+
+    function drawMarkerAndValue(t) {
+        if (!ctx || frequency <= 0) { document.getElementById('instantValueDisplay').innerHTML = `⚡ Мгновенное значение e(t) = 0.00 (нет сигнала)`; return; }
+        const w = canvas.width, h = canvas.height, maxTime = duration;
+        let x = (t / maxTime) * w; if (x < 0) x = 0; if (x > w) x = w;
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 2; ctx.setLineDash([6,8]); ctx.stroke(); ctx.setLineDash([]);
+        let eVal = instantaneousE(t);
+        document.getElementById('instantValueDisplay').innerHTML = `⚡ Мгновенное значение e(t) = ${eVal.toFixed(4)} (отн. ед., Em=1)`;
+        let yVal = h/2 - eVal * (h/2.8);
+        ctx.beginPath(); ctx.arc(x, yVal, 5, 0, 2*Math.PI); ctx.fillStyle = "#e11d48"; ctx.fill(); ctx.beginPath(); ctx.arc(x, yVal, 2, 0, 2*Math.PI); ctx.fillStyle = "white"; ctx.fill();
+    }
+
+    function redrawWithMarker() { drawGraph(); if (frequency > 0 && !animating && animationTime <= duration) drawMarkerAndValue(animationTime); else if (animating && frequency>0) drawMarkerAndValue(animationTime); }
+
+    function animate(currentTime) {
+        if (!animating) return;
+        if (frequency <= 0) { drawGraph(); animationId = requestAnimationFrame(animate); return; }
+        if (window.lastTimestampLab === undefined) window.lastTimestampLab = currentTime;
+        let delta = Math.min(0.05, (currentTime - (window.lastTimestampLab || currentTime)) / 1000);
+        window.lastTimestampLab = currentTime;
+        animationTime += delta;
+        if (animationTime >= duration) animationTime = 0;
+        drawGraph(); drawMarkerAndValue(animationTime);
+        animationId = requestAnimationFrame(animate);
+    }
+    function startAnimation() { if (animationId) cancelAnimationFrame(animationId); animating = true; window.lastTimestampLab = undefined; animationId = requestAnimationFrame(animate); }
+    function pauseAnimation() { if (animationId) cancelAnimationFrame(animationId); animationId = null; animating = false; redrawWithMarker(); }
+
+    const pSlider = document.getElementById('pSlider'), nSlider = document.getElementById('nSlider');
+    pSlider.addEventListener('input', (e) => { p = parseInt(e.target.value); updateParams(); if (!animating) redrawWithMarker(); else { drawGraph(); drawMarkerAndValue(animationTime); } });
+    nSlider.addEventListener('input', (e) => { n = parseInt(e.target.value); updateParams(); if (!animating) redrawWithMarker(); else { drawGraph(); drawMarkerAndValue(animationTime); } });
+    document.getElementById('playBtn').addEventListener('click', startAnimation);
+    document.getElementById('pauseBtn').addEventListener('click', pauseAnimation);
+    document.getElementById('resetBtn').addEventListener('click', () => { p=1; n=3000; pSlider.value=p; nSlider.value=n; updateParams(); animationTime=0; if(animating) { drawGraph(); drawMarkerAndValue(0); } else redrawWithMarker(); });
+
+    function drawPoleGraph() {
+        if (!poleCtx) return;
+        const w = poleCanvas.width, h = poleCanvas.height;
+        if(w===0||h===0) return;
+        poleCtx.clearRect(0,0,w,h);
+        poleCtx.beginPath(); poleCtx.strokeStyle="#aaa";
+        for(let i=0;i<=4;i++){ let y = h/2+(i-2)*(h/4); poleCtx.moveTo(0,y); poleCtx.lineTo(w,y); poleCtx.stroke();}
+        poleCtx.beginPath(); poleCtx.moveTo(0,h/2); poleCtx.lineTo(w,h/2); poleCtx.strokeStyle="#334155"; poleCtx.lineWidth=1.5; poleCtx.stroke();
+        for(let deg=0; deg<=360; deg+=90){ let x = (deg/360)*w; poleCtx.fillStyle="#2c3e66"; poleCtx.fillText(deg+"°", x-12, h/2+14);}
+        poleCtx.beginPath(); poleCtx.strokeStyle = "#b45309"; poleCtx.lineWidth = 2.2;
+        for(let px=0; px<=w; px++){ let alpha_deg = (px/w)*360; let alpha_rad = alpha_deg * Math.PI/180; let e = Math.sin(2 * alpha_rad); let y = h/2 - e * (h/2.8); if(px===0) poleCtx.moveTo(px,y); else poleCtx.lineTo(px,y); }
+        poleCtx.stroke(); poleCtx.fillStyle = "#9a3412"; poleCtx.fillText("e = sin(2·α)", 10, 25); poleCtx.fillText("p = 2 → 2 периода за оборот", w-140, 25);
+    }
+
+    // ---- Проверки расчётных задач (16-25) ----
+    function checkVal(id, expected, tolerance=0.01) { let val = parseFloat(document.getElementById(id).value); return !isNaN(val) && Math.abs(val-expected)<=tolerance; }
+    document.getElementById('check16').onclick = () => { let ok = checkVal('task16Ans',25); document.getElementById('feedback16').innerHTML = ok ? "<span class='correct'>✓ Верно! f=1/0.04=25 Гц.</span>" : "<span class='wrong'>✗ Неверно. f=1/T=25 Гц.</span>"; };
+    document.getElementById('check17').onclick = () => { let v = parseInt(document.getElementById('task17Ans').value); let ok = (v===2); document.getElementById('feedback17').innerHTML = ok ? "<span class='correct'>✓ Верно! p=60·50/1500=2.</span>" : "<span class='wrong'>✗ Неверно. p = (60·f)/n = 2.</span>"; };
+    document.getElementById('check18').onclick = () => { let ans = document.getElementById('task18Ans').value.toLowerCase(); let ok = ans.includes("целое") || ans.includes("p целое") || (ans.includes("3000") && ans.includes("1500")); document.getElementById('feedback18').innerHTML = ok ? "<span class='correct'>✓ Правильно! n=3000/p, p целое → только дискретные значения.</span>" : "<span class='wrong'>✗ Неполно. n = 3000/p, p целое → промежуточные скорости невозможны.</span>"; };
+    document.getElementById('check19').onclick = () => { let ok = checkVal('task19Ans',400); document.getElementById('feedback19').innerHTML = ok ? "<span class='correct'>✓ Да! f=1/0.0025=400 Гц.</span>" : "<span class='wrong'>✗ f = 1/T = 400 Гц.</span>"; };
+    document.getElementById('check20').onclick = () => { let ok = checkVal('task20Ans', 200*Math.PI, 0.1); document.getElementById('feedback20').innerHTML = ok ? "<span class='correct'>✓ ω = 2π·100 ≈ 628,32 рад/с.</span>" : "<span class='wrong'>✗ ω=2πf=628,32 рад/с.</span>"; };
+    document.getElementById('check21').onclick = () => { let v = parseFloat(document.getElementById('task21Ans').value); let ok = Math.abs(v - 311*0.5) < 0.5; document.getElementById('feedback21').innerHTML = ok ? "<span class='correct'>✓ e = 311·sin30° = 155,5 В.</span>" : "<span class='wrong'>✗ e = E_m·sin30° = 155,5 В.</span>"; };
+    document.getElementById('check22').onclick = () => { let v = parseFloat(document.getElementById('task22Ans').value); let ok = Math.abs(v - 1200) < 0.5; document.getElementById('feedback22').innerHTML = ok ? "<span class='correct'>✓ n = 60·f/p = 60·60/3 = 1200 об/мин.</span>" : "<span class='wrong'>✗ n = 60f/p = 1200 об/мин.</span>"; };
+    document.getElementById('check23').onclick = () => { let f_ok = checkVal('task23_f',40); let w_ok = checkVal('task23_w', 80*Math.PI, 0.1); let msg = (f_ok && w_ok) ? "<span class='correct'>✓ f=40 Гц, ω≈251,33 рад/с.</span>" : "<span class='wrong'>✗ f=1/T=40 Гц, ω=2πf≈251,3 рад/с.</span>"; document.getElementById('feedback23').innerHTML = msg; };
+    document.getElementById('check24').onclick = () => { let Im_ok = Math.abs(parseFloat(document.getElementById('task24_Im').value)-5) < 0.1; let f_ok = Math.abs(parseFloat(document.getElementById('task24_f').value)-50) < 0.5; let T_ok = Math.abs(parseFloat(document.getElementById('task24_T').value)-0.02) < 0.001; let ok = Im_ok && f_ok && T_ok; document.getElementById('feedback24').innerHTML = ok ? "<span class='correct'>✓ I_m=5 А, f=50 Гц (ω=314→f=50), T=0,02 с.</span>" : "<span class='wrong'>✗ I_m=5 А, ω=314 → f=50 Гц, T=0,02 с.</span>"; };
+    document.getElementById('check25').onclick = () => { let ans = document.getElementById('task25Ans').value.toLowerCase(); let ok = ans.includes("p целое") || ans.includes("n = 3000/p") || ans.includes("целое число пар полюсов"); document.getElementById('feedback25').innerHTML = ok ? "<span class='correct'>✓ Верно! n = 60f/p = 3000/p, p целое → ступенчатые скорости.</span>" : "<span class='wrong'>✗ Формула n=60·f/p. При f=50 Гц n=3000/p. p целое → только 3000,1500,1000…</span>"; };
+
+    setCanvasSize(); updateParams(); drawPoleGraph(); startAnimation();
+</script>
+</body>
+</html>
